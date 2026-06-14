@@ -34,24 +34,18 @@ export function AuthShell({
 
 export function Field({
   label,
-  type = "text",
-  placeholder,
-  required,
+  ...props
 }: {
   label: string;
-  type?: string;
-  placeholder?: string;
-  required?: boolean;
-}) {
+} & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-sm font-medium">{label}</span>
       <input
-        type={type}
-        placeholder={placeholder}
-        required={required}
         className="w-full rounded-lg border border-border bg-input px-3 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/30"
+        {...props}
       />
     </label>
   );
 }
+

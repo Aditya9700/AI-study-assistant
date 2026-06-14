@@ -2,16 +2,18 @@
 
 AI Study Assistant is a web application designed to help students and learners study more effectively. By processing uploaded PDF textbooks or YouTube video links, the application uses the Gemini API to automatically generate comprehensive summaries, key concepts, interactive flashcards, and quizzes.
 
-The project features a React frontend using TanStack Start and a Python Flask backend. It includes built-in user authentication and MongoDB integration to store user workspaces, history, and generated study material.
+The project features a React frontend using TanStack Start and a Python Flask backend. It supports dual workspace modes: a persistent authenticated mode backed by MongoDB, and an instant Guest Mode that runs entirely in-memory with preloaded sample sessions.
 
 ## Features
 
 - Material Summarization: Extract content from PDF files and YouTube videos to generate concise and readable summaries.
 - Key Points and Concepts: Automatically identify and list core study points and critical terms.
 - Interactive Flashcards: Generate flashcard decks based on the source material to test retention.
-- Practice Quizzes: Create multiple-choice quizzes with feedback to self-assess understanding.
-- User Authentication: Secure signup and login system to manage user accounts and sessions.
-- MongoDB Storage: Persistence layer storing user accounts, workspace history, and generated study guides.
+- Practice Quizzes: Create multiple-choice quizzes with feedback to self-assess understanding, saving scores dynamically.
+- Dual Access Modes: Login or register to save workspace sessions to the database, or browse instantly in Guest Mode.
+- User Authentication: Secure signup and login system with JWT tokens.
+- MongoDB Storage: Persistent database storage for user profiles and study guide histories.
+
 
 ## Technology Stack
 
@@ -77,7 +79,7 @@ The project features a React frontend using TanStack Start and a Python Flask ba
    ```bash
    cp .env.example .env
    ```
-   Open the `.env` file and set your `GEMINI_API_KEY` and MongoDB URI connection details.
+   Open the `.env` file and configure your `GEMINI_API_KEY`, `MONGO_URI`, and `JWT_SECRET` keys.
 5. Start the backend server:
    ```bash
    python app.py

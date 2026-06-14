@@ -14,6 +14,7 @@ export type StudyQuizQuestion = {
 };
 
 export type StudyMaterialResponse = {
+  id?: string;
   source_type: "pdf" | "youtube" | string;
   source_name: string;
   summary: string;
@@ -22,6 +23,7 @@ export type StudyMaterialResponse = {
   flashcards: StudyFlashcard[];
   quiz: StudyQuizQuestion[];
 };
+
 
 type SubmitStudyMaterialInput = {
   file?: File;

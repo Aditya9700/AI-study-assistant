@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Clock, Check, X, Trophy, RotateCw } from "lucide-react";
 import type { StudyQuizQuestion } from "@/components/api";
+import axios from "axios";
 
 const defaultQuestions: StudyQuizQuestion[] = [
   { question: "Where does photosynthesis primarily occur?", choices: ["Mitochondria", "Chloroplasts", "Nucleus", "Ribosomes"], answer: 1 },
@@ -12,9 +13,10 @@ const defaultQuestions: StudyQuizQuestion[] = [
 
 type QuizViewProps = {
   quiz?: StudyQuizQuestion[];
+  sessionId?: string;
 };
 
-export function QuizView({ quiz }: QuizViewProps) {
+export function QuizView({ quiz, sessionId }: QuizViewProps) {
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState<number[]>([]);
   const [picked, setPicked] = useState<number | null>(null);
@@ -23,10 +25,21 @@ export function QuizView({ quiz }: QuizViewProps) {
   const questions = quiz?.length ? quiz : defaultQuestions;
 
   useEffect(() => {
+    if (done && sessionId) {
+      const score = picks.filter((p, idx) => p === questions[idx].answer).length;
+      const pct = Math.round((score / questions.length) * 100);
+      const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:5000";
+      void axios.post(`${API_BASE_URL}/api/study-sets/${sessionId}/score`, { score: pct })
+        .catch(err => console.error("Error saving score to MongoDB:", err));
+    }
+  }, [done, sessionId]);
+
+  useEffect(() => {
     if (done) return;
     const t = setInterval(() => setTime((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, [done]);
+
 
   const submit = (idx: number) => {
     if (picked !== null) return;

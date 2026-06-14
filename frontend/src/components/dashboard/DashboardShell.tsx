@@ -1,5 +1,7 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { Brain, LayoutDashboard, Upload, History, Settings, LogOut, Search, Bell } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthContext";
+
 
 const items = [
   { to: "/dashboard" as const, label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -10,6 +12,18 @@ const items = [
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  const getInitials = (name?: string) => {
+    if (!name) return "?";
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
+  };
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -46,9 +60,25 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <p className="mt-1 text-xs text-muted-foreground">Paste a YouTube link to generate an instant study set.</p>
         </div>
 
-        <Link to="/login" className="mt-4 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground">
-          <LogOut className="h-4 w-4" /> Sign out
-        </Link>
+        {user ? (
+          <button
+            onClick={() => {
+              logout();
+              void navigate({ to: "/" });
+            }}
+            className="mt-4 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground cursor-pointer text-left w-full"
+          >
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        ) : (
+          <Link
+            to="/login"
+            className="mt-4 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <LogOut className="h-4 w-4 rotate-180" /> Sign in
+          </Link>
+        )}
+
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -63,10 +93,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <button className="rounded-lg border border-border bg-secondary p-2 text-muted-foreground hover:text-foreground" aria-label="Notifications">
             <Bell className="h-4 w-4" />
           </button>
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-primary text-sm font-semibold text-primary-foreground">A</div>
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-primary text-sm font-semibold text-primary-foreground">
+            {getInitials(user?.name)}
+          </div>
         </header>
         <main className="flex-1 px-6 py-8">{children}</main>
       </div>
     </div>
   );
 }
+

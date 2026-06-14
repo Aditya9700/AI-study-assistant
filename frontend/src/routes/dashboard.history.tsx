@@ -1,25 +1,93 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { FileText, Youtube, Search } from "lucide-react";
+import { useEffect, useState } from "react";
+import { FileText, Youtube, Search, Trash2 } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthContext";
+import axios from "axios";
 
 export const Route = createFileRoute("/dashboard/history")({
   head: () => ({ meta: [{ title: "History — StudyMind" }] }),
   component: HistoryPage,
 });
 
-const all = [
-  { title: "Organic Chemistry — Ch.12", type: "PDF", date: "May 9, 2026", cards: 24, score: 92 },
-  { title: "Stanford CS229 Lecture 4", type: "YouTube", date: "May 8, 2026", cards: 18, score: 84 },
-  { title: "Linear Algebra — Eigenvectors", type: "PDF", date: "May 6, 2026", cards: 30, score: 88 },
-  { title: "Microeconomics Midterm Prep", type: "PDF", date: "May 4, 2026", cards: 42, score: 75 },
-  { title: "MIT 6.006 Algorithms", type: "YouTube", date: "Apr 28, 2026", cards: 22, score: 91 },
-  { title: "World History — WWII Causes", type: "PDF", date: "Apr 22, 2026", cards: 16, score: 80 },
+type StudySet = {
+  id: string;
+  source_type: "pdf" | "youtube" | string;
+  source_name: string;
+  summary: string;
+  key_points: string[];
+  concepts: string[];
+  flashcards: any[];
+  quiz: any[];
+  created_at: string;
+  score?: number;
+};
+
+const allMock: StudySet[] = [
+  { id: "mock1", source_name: "Organic Chemistry — Ch.12", source_type: "pdf", created_at: "2026-05-09T10:00:00Z", flashcards: new Array(24), quiz: [], key_points: [], concepts: [], summary: "", score: 92 },
+  { id: "mock2", source_name: "Stanford CS229 Lecture 4", source_type: "youtube", created_at: "2026-05-08T10:00:00Z", flashcards: new Array(18), quiz: [], key_points: [], concepts: [], summary: "", score: 84 },
+  { id: "mock3", source_name: "Linear Algebra — Eigenvectors", source_type: "pdf", created_at: "2026-05-06T10:00:00Z", flashcards: new Array(30), quiz: [], key_points: [], concepts: [], summary: "", score: 88 },
+  { id: "mock4", source_name: "Microeconomics Midterm Prep", source_type: "pdf", created_at: "2026-05-04T10:00:00Z", flashcards: new Array(42), quiz: [], key_points: [], concepts: [], summary: "", score: 75 },
+  { id: "mock5", source_name: "MIT 6.006 Algorithms", source_type: "youtube", created_at: "2026-04-28T10:00:00Z", flashcards: new Array(22), quiz: [], key_points: [], concepts: [], summary: "", score: 91 },
+  { id: "mock6", source_name: "World History — WWII Causes", source_type: "pdf", created_at: "2026-04-22T10:00:00Z", flashcards: new Array(16), quiz: [], key_points: [], concepts: [], summary: "", score: 80 },
 ];
 
 function HistoryPage() {
+  const { user } = useAuth();
+  const [sessions, setSessions] = useState<StudySet[]>([]);
+  const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "PDF" | "YouTube">("all");
-  const items = all.filter((x) => (filter === "all" || x.type === filter) && x.title.toLowerCase().includes(q.toLowerCase()));
+
+  const fetchSessions = async () => {
+    try {
+      const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:5000";
+      const res = await axios.get<StudySet[]>(`${API_BASE_URL}/api/study-sets`);
+      setSessions(res.data);
+    } catch (err) {
+      console.error("Error fetching study sets:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!user) {
+      setSessions(allMock);
+      setLoading(false);
+    } else {
+      void fetchSessions();
+    }
+  }, [user]);
+
+  const handleDelete = async (e: React.MouseEvent, id: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!window.confirm("Are you sure you want to delete this study session?")) return;
+    
+    if (!user) {
+      // Local delete for guest
+      setSessions(sessions.filter((s) => s.id !== id));
+      return;
+    }
+
+    try {
+      const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:5000";
+      await axios.delete(`${API_BASE_URL}/api/study-sets/${id}`);
+      setSessions(sessions.filter((s) => s.id !== id));
+    } catch (err) {
+      console.error("Error deleting session:", err);
+    }
+  };
+
+
+  const filteredItems = sessions.filter((x) => {
+    const matchesType =
+      filter === "all" ||
+      (filter === "PDF" && x.source_type === "pdf") ||
+      (filter === "YouTube" && x.source_type === "youtube");
+    const matchesQuery = (x.source_name || "").toLowerCase().includes(q.toLowerCase());
+    return matchesType && matchesQuery;
+  });
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 animate-fade-in">
@@ -51,31 +119,63 @@ function HistoryPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((it) => (
-          <div key={it.title} className="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-glow">
-            <div className="flex items-center justify-between">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent">
-                {it.type === "PDF" ? <FileText className="h-4 w-4 text-primary" /> : <Youtube className="h-4 w-4 text-primary" />}
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {filteredItems.map((it) => (
+            <div key={it.id} className="relative group rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-glow">
+              <div className="flex items-center justify-between">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent">
+                  {it.source_type === "pdf" ? (
+                    <FileText className="h-4 w-4 text-primary" />
+                  ) : (
+                    <Youtube className="h-4 w-4 text-primary" />
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(it.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                  </span>
+                  <button
+                    onClick={(e) => handleDelete(e, it.id)}
+                    className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition duration-150 cursor-pointer"
+                    title="Delete session"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
-              <span className="text-xs text-muted-foreground">{it.date}</span>
+              <h3 className="mt-4 line-clamp-2 font-semibold min-h-12" title={it.source_name}>
+                {it.source_name || "Study material"}
+              </h3>
+              <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+                <span>{it.flashcards?.length || 0} cards</span>
+                {it.score !== undefined && it.score !== null ? (
+                  <span className="text-success">Score {it.score}%</span>
+                ) : (
+                  <span className="text-muted-foreground">No quiz score</span>
+                )}
+              </div>
+              <Link
+                to="/dashboard/workspace"
+                search={{ sessionId: it.id }}
+                className="mt-4 block w-full rounded-lg border border-border py-2 text-center text-xs hover:bg-accent"
+              >
+                Open session
+              </Link>
             </div>
-            <h3 className="mt-4 line-clamp-2 font-semibold">{it.title}</h3>
-            <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-              <span>{it.cards} cards</span>
-              <span className="text-success">Score {it.score}%</span>
-            </div>
-            <Link to="/dashboard/workspace" className="mt-4 block w-full rounded-lg border border-border py-2 text-center text-xs hover:bg-accent">
-              Open session
-            </Link>
-          </div>
-        ))}
-        {items.length === 0 && (
-          <p className="col-span-full rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-            No sessions match your filters.
-          </p>
-        )}
-      </div>
+          ))}
+          {filteredItems.length === 0 && (
+            <p className="col-span-full rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
+              No sessions match your filters.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
+

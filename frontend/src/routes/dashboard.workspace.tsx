@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { Upload, Youtube, FileText, Layers, GraduationCap, Sparkles, X } from "lucide-react";
 import { SummaryView } from "@/components/workspace/SummaryView";
@@ -8,6 +8,11 @@ import { QuizView } from "@/components/workspace/QuizView";
 import { submitStudyMaterial, type StudyMaterialResponse } from "@/components/api";
 
 export const Route = createFileRoute("/dashboard/workspace")({
+  validateSearch: (search: Record<string, unknown>) => {
+    return {
+      sessionId: (search.sessionId as string) || undefined,
+    };
+  },
   head: () => ({ meta: [{ title: "Workspace — StudyMind" }] }),
   component: Workspace,
 });
@@ -38,6 +43,9 @@ function getSubmitErrorMessage(error: unknown) {
 }
 
 function Workspace() {
+  const navigate = useNavigate();
+  const { sessionId } = Route.useSearch();
+
   const [stage, setStage] = useState<Stage>("idle");
   const [tab, setTab] = useState<Tab>("summary");
   const [fileName, setFileName] = useState<string | null>(null);
@@ -48,6 +56,27 @@ function Workspace() {
   const submissionRef = useRef(0);
   const progressTimerRef = useRef<number | null>(null);
   const processingTimerRef = useRef<number | null>(null);
+
+  // Load session from backend if sessionId query parameter is present
+  useEffect(() => {
+    if (sessionId) {
+      const loadSession = async () => {
+        setStage("processing");
+        setError(null);
+        try {
+          const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:5000";
+          const res = await axios.get<StudyMaterialResponse>(`${API_BASE_URL}/api/study-sets/${sessionId}`);
+          setStudyMaterial(res.data);
+          setFileName(res.data.source_name);
+          setStage("ready");
+        } catch (err: any) {
+          setError(err.response?.data?.error || "Failed to load study session");
+          setStage("idle");
+        }
+      };
+      void loadSession();
+    }
+  }, [sessionId]);
 
   const clearTimers = () => {
     if (progressTimerRef.current !== null) {
@@ -70,7 +99,10 @@ function Workspace() {
     setYoutube("");
     setStudyMaterial(null);
     setError(null);
+    void navigate({ to: "/dashboard/workspace", search: { sessionId: undefined } });
   };
+
+
 
   const submitMaterial = async (input: { file?: File; youtubeUrl?: string }) => {
     const submissionId = ++submissionRef.current;
@@ -264,8 +296,9 @@ function Workspace() {
           <div key={tab} className="animate-fade-in">
             {tab === "summary" && <SummaryView studyMaterial={studyMaterial} />}
             {tab === "flashcards" && <FlashcardsView key={studyMaterial?.source_name ?? "flashcards"} flashcards={studyMaterial?.flashcards} />}
-            {tab === "quiz" && <QuizView key={studyMaterial?.source_name ?? "quiz"} quiz={studyMaterial?.quiz} />}
+            {tab === "quiz" && <QuizView key={studyMaterial?.source_name ?? "quiz"} quiz={studyMaterial?.quiz} sessionId={studyMaterial?.id} />}
           </div>
+
         </>
       )}
     </div>

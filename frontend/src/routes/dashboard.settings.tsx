@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Moon, Sun, Bell, User, Save } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthContext";
 
 export const Route = createFileRoute("/dashboard/settings")({
   head: () => ({ meta: [{ title: "Settings — StudyMind" }] }),
@@ -10,6 +11,13 @@ export const Route = createFileRoute("/dashboard/settings")({
 function SettingsPage() {
   const [dark, setDark] = useState(true);
   const [notifs, setNotifs] = useState(true);
+
+  const { user, updateProfile } = useAuth();
+  const [name, setName] = useState("");
+  const [university, setUniversity] = useState("");
+  const [major, setMajor] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     const stored = typeof window !== "undefined" ? localStorage.getItem("theme") : null;
@@ -22,6 +30,38 @@ function SettingsPage() {
     document.documentElement.classList.toggle("dark", dark);
     try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
   }, [dark]);
+
+  useEffect(() => {
+    if (user) {
+      setName(user.name || "");
+      setUniversity(user.university || "");
+      setMajor(user.major || "");
+    } else {
+      setName("Alex Johnson");
+      setUniversity("State University");
+      setMajor("Computer Science");
+    }
+  }, [user]);
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setMessage(null);
+    try {
+      if (!user) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        setMessage({ type: "success", text: "Profile updated locally (Guest Mode)!" });
+      } else {
+        await updateProfile(name, university, major);
+        setMessage({ type: "success", text: "Profile updated successfully!" });
+      }
+    } catch (err: any) {
+      setMessage({ type: "error", text: err.response?.data?.error || "Failed to update profile." });
+    } finally {
+      setSaving(false);
+    }
+  };
+
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 animate-fade-in">
@@ -63,15 +103,47 @@ function SettingsPage() {
       </Section>
 
       <Section title="Account" icon={User}>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field label="Full name" defaultValue="Alex Johnson" />
-          <Field label="Email" defaultValue="alex@school.edu" />
-          <Field label="University" defaultValue="State University" />
-          <Field label="Major" defaultValue="Computer Science" />
-        </div>
-        <button className="mt-5 inline-flex items-center gap-2 rounded-lg bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-glow hover:opacity-90">
-          <Save className="h-4 w-4" /> Save changes
-        </button>
+        <form onSubmit={handleSave} className="space-y-4">
+          {message && (
+            <div className={`rounded-lg p-3 text-xs ${message.type === "success" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
+              {message.text}
+            </div>
+          )}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <Field
+              label="Full name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={saving}
+              required
+            />
+            <Field
+              label="Email"
+              value={user?.email || ""}
+              disabled
+              readOnly
+            />
+            <Field
+              label="University"
+              value={university}
+              onChange={(e) => setUniversity(e.target.value)}
+              disabled={saving}
+            />
+            <Field
+              label="Major"
+              value={major}
+              onChange={(e) => setMajor(e.target.value)}
+              disabled={saving}
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-gradient-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-glow hover:opacity-90 disabled:opacity-50"
+          >
+            <Save className="h-4 w-4" /> {saving ? "Saving..." : "Save changes"}
+          </button>
+        </form>
       </Section>
     </div>
   );
@@ -103,14 +175,20 @@ function Row({ label, description, control }: { label: string; description: stri
   );
 }
 
-function Field({ label, defaultValue }: { label: string; defaultValue?: string }) {
+function Field({
+  label,
+  ...props
+}: {
+  label: string;
+} & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-xs font-medium text-muted-foreground">{label}</span>
       <input
-        defaultValue={defaultValue}
-        className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30"
+        className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:opacity-50"
+        {...props}
       />
     </label>
   );
 }
+
