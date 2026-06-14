@@ -1,4 +1,5 @@
 # AI Study Assistant
+Live Deployment: https://ai-study-assistant-phi-taupe.vercel.app/
 
 AI Study Assistant is a web application designed to help students and learners study more effectively. By processing uploaded PDF textbooks or YouTube video links, the application uses the Gemini API to automatically generate comprehensive summaries, key concepts, interactive flashcards, and quizzes.
 
