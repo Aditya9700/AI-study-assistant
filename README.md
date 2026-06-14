@@ -5,6 +5,12 @@ AI Study Assistant is a web application designed to help students and learners s
 
 The project features a React frontend using TanStack Start and a Python Flask backend. It supports dual workspace modes: a persistent authenticated mode backed by MongoDB, and an instant Guest Mode that runs entirely in-memory with preloaded sample sessions.
 
+## Visaul Preview: 
+
+
+https://github.com/user-attachments/assets/17931c22-91f4-4783-bff2-13fd32ccd999
+
+
 ## Features
 
 - Material Summarization: Extract content from PDF files and YouTube videos to generate concise and readable summaries.
