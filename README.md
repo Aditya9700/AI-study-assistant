@@ -8,7 +8,10 @@ The project features a React frontend using TanStack Start and a Python Flask ba
 ## Visaul Preview: 
 
 
-https://github.com/user-attachments/assets/17931c22-91f4-4783-bff2-13fd32ccd999
+
+https://github.com/user-attachments/assets/ac8933e8-9a8e-44f2-a9f7-9cfc428a474a
+
+
 
 
 ## Features
