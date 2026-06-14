@@ -13,7 +13,8 @@ export const Route = createFileRoute("/dashboard/workspace")({
       sessionId: (search.sessionId as string) || undefined,
     };
   },
-  head: () => ({ meta: [{ title: "Workspace — StudyMind" }] }),
+  head: () => ({ meta: [{ title: "Workspace — AI Study Assistant" }] }),
+
   component: Workspace,
 });
 

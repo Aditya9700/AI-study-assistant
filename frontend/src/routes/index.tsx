@@ -63,7 +63,7 @@ function Hero() {
           <span className="text-gradient"> AI-Powered Study Assistant </span>
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-          Drop a PDF or paste a YouTube lecture. StudyMind instantly generates summaries, flashcards, and quizzes — so you spend less time taking notes and more time learning.
+          Drop a PDF or paste a YouTube lecture. AI Study Assistant instantly generates summaries, flashcards, and quizzes — so you spend less time taking notes and more time learning.
         </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <Link to="/signup" className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-6 py-3 font-medium text-primary-foreground shadow-glow hover:opacity-90">

@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 
 export const Route = createFileRoute("/dashboard/")({
-  head: () => ({ meta: [{ title: "Dashboard — StudyMind" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — AI Study Assistant" }] }),
+
   component: DashboardHome,
 });
 

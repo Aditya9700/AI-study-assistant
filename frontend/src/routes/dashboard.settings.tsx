@@ -4,7 +4,8 @@ import { Moon, Sun, Bell, User, Save } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
 
 export const Route = createFileRoute("/dashboard/settings")({
-  head: () => ({ meta: [{ title: "Settings — StudyMind" }] }),
+  head: () => ({ meta: [{ title: "Settings — AI Study Assistant" }] }),
+
   component: SettingsPage,
 });
 

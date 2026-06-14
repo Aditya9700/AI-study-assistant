@@ -32,8 +32,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
             <Brain className="h-4 w-4 text-primary-foreground" />
           </div>
-          <span className="font-bold">StudyMind</span>
+          <span className="font-bold">AI Study Assistant</span>
         </Link>
+
 
         <nav className="flex-1 space-y-1">
           {items.map((it) => {

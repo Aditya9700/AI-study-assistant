@@ -19,8 +19,9 @@ export function AuthShell({
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
             <Brain className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="text-lg font-bold">StudyMind</span>
+          <span className="text-lg font-bold">AI Study Assistant</span>
         </Link>
+
         <div className="rounded-2xl border border-border bg-card p-8 shadow-card">
           <h1 className="text-2xl font-bold">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>

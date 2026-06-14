@@ -4,7 +4,8 @@ import { useAuth } from "@/components/auth/AuthContext";
 import { useState } from "react";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Sign in — StudyMind" }] }),
+  head: () => ({ meta: [{ title: "Sign in — AI Study Assistant" }] }),
+
   component: Login,
 });
 

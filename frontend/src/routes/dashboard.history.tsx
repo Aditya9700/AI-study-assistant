@@ -5,7 +5,8 @@ import { useAuth } from "@/components/auth/AuthContext";
 import axios from "axios";
 
 export const Route = createFileRoute("/dashboard/history")({
-  head: () => ({ meta: [{ title: "History — StudyMind" }] }),
+  head: () => ({ meta: [{ title: "History — AI Study Assistant" }] }),
+
   component: HistoryPage,
 });
 
