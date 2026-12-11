@@ -5,7 +5,7 @@ AI Study Assistant is a web application designed to help students and learners s
 
 The project features a React frontend using TanStack Start and a Python Flask backend. It supports dual workspace modes: a persistent authenticated mode backed by MongoDB, and an instant Guest Mode that runs entirely in-memory with preloaded sample sessions.
 
-## Visaul Preview: 
+## Visual Preview: 
 
 
 
